@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">পেশাদার ট্যাক্স ক্যালকুলেটর ও প্রশ্ন-উত্তর</title>
+    <style>
+        /* --- General Reset & Layout --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            position: relative; 
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            position: relative; 
+        }
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        /* Language Button Position Adjusted to top right of Header */
+        .lang-toggle-btn {
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            padding: 8px 15px;
+            border: 2px solid #667eea;
+            background: #fff;
+            color: #667eea;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            z-index: 10;
+        }
+        .lang-toggle-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* --- Tabs --- */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #ddd;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* --- Form & Input Styles --- */
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #e9ecef;
+        }
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .button-group button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        /* --- Table Styles --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+            direction: ltr; /* ensures Bangla numbers are used when appropriate in tables */
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* --- Tax Calculation specific styles --- */
+        #taxResult {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9f7ef;
+            border: 1px solid #28a745;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #155724;
+        }
+        #taxResult span {
+            color: #007bff;
+            font-size: 18px;
+            margin-left: 10px;
+        }
+        #taxResult .refund {
+            color: #e34c26; /* Deep Red for Refund/Overpayment */
+        }
+        #taxResult .payable {
+            color: #007bff; /* Blue for Payable */
+        }
+        /* Tax Slab Table Container Hide by default */
+        #slabDetailsContainer {
+            display: none;
+            margin-top: 20px;
+        }
+        #slabDetailsContainer h3 {
+            margin-top: 30px;
+        }
+        #slabDetailsContainer th {
+            background: #5b5b5b; /* Dark Gray for Tax Slab Table Header */
+        }
+        .investment-table-container {
+            margin-top: 20px;
+        }
+        .investment-table-container table td:last-child input {
+            padding: 8px;
+            font-size: 12px;
+            text-align: right;
+            border: 1px solid #ddd;
+        }
+        .total-row {
+            font-weight: bold;
+            background-color: #e2eafc;
+        }
+        /* Investment and TDS Containers Placement (FIXED) */
+        /* These outer divs are needed for correct placement after the buttons */
+        .toggle-section-wrapper {
+            /* Ensures these wrapper divs do not disrupt the main form flow/buttons above */
+            margin-top: 10px; 
+            margin-bottom: 15px;
+        }
+        #investmentDetailsContainer, #tdsDetailsContainer {
+            margin-top: 5px; /* Reduced top margin to place them closer to buttons */
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+        }
+        #minTaxTable th {
+             background: #764ba2;
+        }
+        #tdsTable th {
+            background: #28a745;
+        }
+        /* --- AI Q&A MODAL STYLES (ACCORDION) --- */
+        #qaList {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        .qa-item {
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .qa-question {
+            padding: 15px;
+            background: #f8f9fa;
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .qa-question:hover {
+            background: #e9ecef;
+        }
+        .qa-answer {
+            padding: 15px;
+            background: #fff;
+            font-size: 14px;
+            color: #555;
+            display: none;
+            border-top: 1px solid #f0f0f0;
+        }
+        .qa-question::after {
+            content: '+';
+            font-size: 20px;
+            margin-left: 10px;
+            transition: transform 0.2s;
+        }
+        .qa-item.active .qa-question::after {
+            content: '-';
+            transform: rotate(180deg);
+        }
+
+        /* --- Media Queries --- */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .lang-toggle-btn {
+                position: static;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="lang-toggle-btn" id="langToggleBtn" onclick="toggleLanguage()">English</button>
+            
+            <h1 id="headerTitle">🧮 ব্যক্তিগত আয়কর ক্যালকুলেটর ও প্রশ্ন-উত্তর</h1>
+            <p style="color: #666;" id="headerSubtitle">২০২৪-২০২৫ অর্থ বছরের জন্য ব্যক্তিগত আয়কর গণনা</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-tax" onclick="switchTab('tax')">🧮 ট্যাক্স ক্যালকুলেটর</button>
+            <button class="tab-btn" id="tab-qa" onclick="switchTab('qa')">❓ ট্যাক্স প্রশ্ন-উত্তর</button>
+        </div>
+
+        <div id="tax" class="tab-content active">
+            <div class="form-section">
+                <h3 data-key="taxCalcHeading">🧮 ব্যক্তিগত আয়কর ক্যালকুলেটর (২০২৪-২০২৫)</h3>
+                <p style="color: #900; font-size: 13px;" data-key="taxCalcNote">* এই গণনায় কর রেয়াতের জন্য 'ক' = মোট করযোগ্য আয় ধরে নেওয়া হয়েছে।</p>
+                
+                <h4 style="color: #667eea; margin-top: 15px;" data-key="incomeDetailsHeading">১. আয়ের বিবরণ ও করদাতার ধরন</h4>
+                <div class="form-row">
+                    <div class="full">
+                        <label for="taxableIncome" data-key="taxableIncomeLabel">মোট করযোগ্য বার্ষিক আয় (ক) *</label>
+                        <input type="number" id="taxableIncome" data-placeholder-key="incomeExamplePlaceholder" placeholder="যেমন: 600000" min="0" value="0" oninput="saveInputValues()">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label for="taxpayerCategory" data-key="taxpayerCategoryLabel">করদাতার ক্যাটাগরি *</label>
+                        <select id="taxpayerCategory" onchange="saveInputValues()">
+                            <option value="general" data-key="categoryGeneral">সাধারণ করদাতা</option>
+                            <option value="woman_senior" data-key="categoryWomanSenior">মহিলা ও প্রবীণ নাগরিক (৬৫+)</option>
+                            <option value="third_gender_disabled" data-key="categoryThirdGenderDisabled">তৃতীয় লিঙ্গ ও প্রতিবন্ধী ব্যক্তি</option>
+                            <option value="freedom_fighter" data-key="categoryFreedomFighter">গেজেটভুক্ত যুদ্ধাহত মুক্তিযোদ্ধা</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="isParentOfDisabled" data-key="parentOfDisabledLabel">প্রতিবন্ধী সন্তান/পোষ্যের অভিভাবক?</label>
+                        <select id="isParentOfDisabled" onchange="saveInputValues()">
+                            <option value="no" data-key="noOption">না</option>
+                            <option value="yes" data-key="yesOption">হ্যাঁ</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row full">
+                    <div>
+                        <label for="taxpayerLocation" data-key="taxpayerLocationLabel">করদাতার অবস্থান *</label>
+                        <select id="taxpayerLocation" onchange="saveInputValues()">
+                            <option value="dhaka_ctg" data-key="locDhakaCtg">ঢাকা উঃ, ঢাকা দঃ ও চট্টগ্রাম সিটি কর্পোরেশন</option>
+                            <option value="other_city" data-key="locOtherCity">অন্যান্য সিটি কর্পোরেশন</option>
+                            <option value="other_area" data-key="locOtherArea">সিটি কর্পোরেশন ব্যতীত অন্যান্য এলাকা</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group" style="margin-top: 25px;">
+                    <button class="btn-secondary" onclick="toggleInvestmentDetails('investment')" data-key="toggleInvestmentButton">ℹ️ বিনিয়োগের তালিকা দেখুন/লুকান</button>
+                    <button class="btn-secondary" onclick="toggleTDSDetails('tds')" data-key="toggleTDSButton">ℹ️ TDS / অগ্রিম কর দেখুন/লুকান</button>
+                </div>
+                
+                <div class="toggle-section-wrapper">
+                    <div id="investmentDetailsContainer" style="display: none;">
+                        <h4 style="color: #667eea; margin-top: 20px;" data-key="investmentDetailsHeading">২. বিনিয়োগের ক্ষেত্র (কর রেয়াতযোগ্য)</h4>
+                        <div class="investment-table-container">
+                            <table id="investmentTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70%;" data-key="investmentSectorHeader">বিনিয়োগের খাত</th>
+                                        <th style="width: 30%;" data-key="investmentAmountHeader">পরিমাণ (টাকা)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="investmentTableBody">
+                                    </tbody>
+                                <tfoot>
+                                    <tr class="total-row">
+                                        <td data-key="totalInvestmentLabel">মোট বিনিয়োগ (খ)</td>
+                                        <td><span id="totalInvestmentDisplay">0</span></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="toggle-section-wrapper">
+                    <div id="tdsDetailsContainer" style="display: none;">
+                        <h4 style="color: #28a745; margin-top: 20px;" data-key="tdsDetailsHeading">৩. অগ্রিম ও উৎসে কর্তনকৃত করের বিবরণ (TDS)</h4>
+                        <div class="investment-table-container">
+                            <table id="tdsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70%;" data-key="tdsSectorHeader">উৎস বা প্রকার</th>
+                                        <th style="width: 30%;" data-key="tdsAmountHeader">পরিমাণ (টাকা)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tdsTableBody">
+                                    </tbody>
+                                <tfoot>
+                                    <tr class="total-row" style="background-color: #eafbe2;">
+                                        <td data-key="totalTDSLabel">মোট অগ্রিম/উৎস কর কর্তন (গ)</td>
+                                        <td><span id="totalTDSDisplay">0</span></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="calculateTax()" data-key="calculateTaxButton">🧮 কর গণনা করুন</button>
+                    <button class="btn-warning" onclick="clearTaxForm()" data-key="clearButton">🔄 সাফ করুন</button>
+                </div>
+
+                <div id="taxResult" style="display: none;">
+                    <span data-key="grossTaxResultLabel">মোট প্রদেয় কর (রেয়াত ছাড়া):</span> <span id="grossTaxAmount"></span> <span data-key="currencyUnit">টাকা</span><br>
+                    <span data-key="taxPayableBeforeTDSLabel" style="color: #a24b7e;">রেয়াতের পর প্রদেয় কর:</span> <span id="taxPayableBeforeTDSAmount"></span> <span data-key="currencyUnit">টাকা</span><br>
+                    <span data-key="minimumTaxApplied" id="minTaxAlert" style="color: red; font-weight: bold; display: none;">* প্রযোজ্য ন্যূনতম কর (</span><span id="minTaxRateDisplay" style="color: red; font-weight: bold;"></span><span data-key="currencyUnit" style="color: red; font-weight: bold;"> টাকা) পরিশোধ করা হয়েছে।</span><br>
+                    <span data-key="totalTDSPaidLabel" style="color: #28a745;">মোট অগ্রিম/উৎসে কর্তনকৃত কর:</span> <span id="totalTDSPaid"></span> <span data-key="currencyUnit">টাকা</span><br>
+                    <strong data-key="netTaxResultLabel">চূড়ান্ত নেট কর প্রদেয়/ফেরত:</strong> <strong id="netTaxAmount"></strong> <strong id="netTaxStatus" class="payable"></strong> <span data-key="currencyUnit">টাকা</span>
+                </div>
+                
+                <div class="button-group" style="margin-top: 30px;">
+                    <button class="btn-secondary" onclick="toggleSlabDetails()" data-key="toggleSlabButton">ℹ️ ট্যাক্স স্ল্যাব ও রেয়াত সীমা দেখুন/লুকান</button>
+                </div>
+            </div>
+
+            <div id="slabDetailsContainer">
+                <div class="form-section">
+                    <h3 data-key="minTaxHeading">করদাতার অবস্থানভেদে ন্যূনতম কর</h3>
+                    <div id="minTaxTable" style="margin-bottom: 20px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-key="locationHeader">এলাকার বিবরণ</th>
+                                    <th data-key="minTaxRateHeader">ন্যূনতম করের হার (টাকা)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td data-key="locDhakaCtg">ঢাকা উঃ, ঢাকা দঃ ও চট্টগ্রাম সিটি কর্পোরেশন</td><td>৫,০০০</td></tr>
+                                <tr><td data-key="locOtherCity">অন্যান্য সিটি কর্পোরেশন</td><td>৪,০০০</td></tr>
+                                <tr><td data-key="locOtherArea">সিটি কর্পোরেশন ব্যতীত অন্যান্য এলাকা</td><td>৩,০০০</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h3 data-key="slabDetailsHeading">ব্যক্তিগত আয়কর স্ল্যাব ও সীমা (আপডেট)</h3>
+                    <div id="taxSlabTable">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-key="taxCategoryHeader">করদাতার ক্যাটাগরি</th>
+                                    <th data-key="taxFreeLimitHeader">করমুক্ত সীমা (টাকা)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td data-key="categoryGeneral">সাধারণ করদাতা</td><td>৩,৫০,০০০</td></tr>
+                                <tr><td data-key="categoryWomanSenior">মহিলা ও প্রবীণ নাগরিক (৬৫+)</td><td>৪,০০,০০০</td></tr>
+                                <tr><td data-key="categoryThirdGenderDisabled">তৃতীয় লিঙ্গ ও প্রতিবন্ধী ব্যক্তি</td><td>৪,৭৫,০০০</td></tr>
+                                <tr><td data-key="categoryFreedomFighter">গেজেটভুক্ত যুদ্ধাহত মুক্তিযোদ্ধা</td><td>৫,০০,০০০</td></tr>
+                                <tr><td data-key="categoryParent">প্রতিবন্ধী সন্তানের/পোষ্যের অভিভাবক</td><td>প্রতি সন্তানের/পোষ্যের জন্য অতিরিক্ত ৫০,০০০</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="taxSlabTable" style="margin-top: 20px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-key="nextIncomeHeader">পরবর্তী আয় (টাকা)</th>
+                                    <th data-key="taxRateHeader">ট্যাক্স রেট</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td data-key="slabZero">প্রথম ৩,৫০,০০০ (করমুক্ত সীমার পর)</td><td>০%</td></tr>
+                                <tr><td data-key="slab5Percent">পরবর্তী ১,০০,০০০</td><td>৫%</td></tr>
+                                <tr><td data-key="slab10Percent">পরবর্তী ৪,০০,০০০</td><td>১০%</td></tr>
+                                <tr><td data-key="slab15Percent">পরবর্তী ৫,০০,০০০</td><td>১৫%</td></tr>
+                                <tr><td data-key="slab20Percent">পরবর্তী ৫,০০,০০০</td><td>২০%</td></tr>
+                                <tr><td data-key="slabRemaining">অবশিষ্ট মোট আয়ের উপর</td><td>২৫%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="qa" class="tab-content">
+            <div class="form-section">
+                <h2 style="color: #667eea; margin-bottom: 15px;" data-key="qaModalTitle">❓ ট্যাক্স প্রশ্ন-উত্তর সেশন</h2>
+                <p style="color: #666; margin-bottom: 15px; font-size: 13px;" data-key="qaModalSubtitle">আপনার প্রয়োজনীয় তথ্য দেখতে প্রশ্নটিতে ক্লিক করুন।</p>
+                
+                <div id="qaList">
+                    </div>
+            </div>
+        </div>
+        </div>
+
+    <script>
+        const BNLANG_CODE = 'bn-BD'; 
+        let currentLang = 'bn'; 
+        
+        // localStorage keys for saving state
+        const LS_INVESTMENT_STATE = 'tax_invest_state';
+        const LS_TDS_STATE = 'tax_tds_state';
+        const LS_SLAB_STATE = 'tax_slab_state';
+        const LS_INVESTMENT_VALUES = 'tax_invest_values';
+        const LS_TDS_VALUES = 'tax_tds_values';
+
+
+        // --- Minimum Tax Rate Map ---
+        const MIN_TAX_RATES = {
+            'dhaka_ctg': 5000,
+            'other_city': 4000,
+            'other_area': 3000
+        };
+
+        // --- Translation Data (Unchanged) ---
+        const translations = {
+            'bn': {
+                'pageTitle': 'পেশাদার ট্যাক্স ক্যালকুলেটর ও প্রশ্ন-উত্তর',
+                'headerTitle': '🧮 ব্যক্তিগত আয়কর ক্যালকুলেটর ও প্রশ্ন-উত্তর',
+                'headerSubtitle': '২০২৪-২০২৫ অর্থ বছরের জন্য ব্যক্তিগত আয়কর গণনা',
+                'langToggleBtn': 'English',
+                
+                // Tabs
+                'tab-tax': '🧮 ট্যাক্স ক্যালকুলেটর',
+                'tab-qa': '❓ ট্যাক্স প্রশ্ন-উত্তর',
+
+                // Tax Calculator Tab
+                'taxCalcHeading': '🧮 ব্যক্তিগত আয়কর ক্যালকুলেটর (২০২৪-২০২৫)',
+                'taxCalcNote': '* এই গণনায় কর রেয়াতের জন্য ' + '\'ক\' (' + 'কর অব্যাহতি প্রাপ্ত আয়, হ্রাসকৃত করহার প্রযোজ্য এইরূপ আয় এবং চূড়ান্ত করদায় প্রযোজ্য এইরূপ আয় বাদ দিয়া পরিগণিত মোট আয়) = মোট করযোগ্য আয়' + ' ধরে নেওয়া হয়েছে।',
+                'incomeDetailsHeading': '১. আয়ের বিবরণ ও করদাতার ধরন',
+                'taxableIncomeLabel': 'মোট করযোগ্য বার্ষিক আয় (ক) *',
+                'taxpayerCategoryLabel': 'করদাতার ক্যাটাগরি *',
+                'categoryGeneral': 'সাধারণ করদাতা',
+                'categoryWomanSenior': 'মহিলা ও প্রবীণ নাগরিক (৬৫+)',
+                'categoryThirdGenderDisabled': 'তৃতীয় লিঙ্গ ও প্রতিবন্ধী ব্যক্তি',
+                'categoryFreedomFighter': 'গেজেটভুক্ত যুদ্ধাহত মুক্তিযোদ্ধা',
+                'parentOfDisabledLabel': 'প্রতিবন্ধী সন্তান/পোষ্যের অভিভাবক?',
+                'noOption': 'না',
+                'yesOption': 'হ্যাঁ',
+                'taxpayerLocationLabel': 'করদাতার অবস্থান *', 
+                'locDhakaCtg': 'ঢাকা উঃ, ঢাকা দঃ ও চট্টগ্রাম সিটি কর্পোরেশন', 
+                'locOtherCity': 'অন্যান্য সিটি কর্পোরেশন', 
+                'locOtherArea': 'সিটি কর্পোরেশন ব্যতীত অন্যান্য এলাকা', 
+
+                'investmentDetailsHeading': '২. বিনিয়োগের ক্ষেত্র (কর রেয়াতযোগ্য)',
+                'investmentSectorHeader': 'বিনিয়োগের খাত',
+                'investmentAmountHeader': 'পরিমাণ (টাকা)',
+                'totalInvestmentLabel': 'মোট বিনিয়োগ (খ)',
+                
+                // NEW TDS/Advance Tax keys
+                'tdsDetailsHeading': '৩. অগ্রিম ও উৎসে কর্তনকৃত করের বিবরণ (TDS)',
+                'tdsSectorHeader': 'উৎস বা প্রকার',
+                'tdsAmountHeader': 'পরিমাণ (টাকা)',
+                'tds1': 'অগ্রিম কর (Advance Tax) জমা',
+                'tds2': 'বেতন/চাকরি থেকে উৎসে কর্তন (TDS from Salary)',
+                'tds3': 'সঞ্চয়পত্রের সুদ/মুনাফা থেকে উৎসে কর্তন (TDS from Sanchayapatra)',
+                'tds4': 'ব্যাংক/আর্থিক প্রতিষ্ঠান থেকে উৎসে কর্তন (TDS from Bank/F.I.)',
+                'tds5': 'গাড়ির অগ্রিম আয়কর (Car Advance Tax/AIT)',
+                'tds6': 'অন্যান্য উৎসে কর্তন/জমা',
+                'totalTDSLabel': 'মোট অগ্রিম/উৎস কর কর্তন (গ)',
+                
+                'calculateTaxButton': '🧮 কর গণনা করুন',
+                'grossTaxResultLabel': 'মোট প্রদেয় কর (রেয়াত ছাড়া):',
+                'taxPayableBeforeTDSLabel': 'রেয়াতের পর প্রদেয় কর:',
+                'totalTDSPaidLabel': 'মোট অগ্রিম/উৎসে কর্তনকৃত কর:',
+                'netTaxResultLabel': 'চূড়ান্ত নেট কর প্রদেয়/ফেরত:',
+                'minimumTaxApplied': '* প্রযোজ্য ন্যূনতম কর (', 
+                'currencyUnit': 'টাকা',
+                'toggleSlabButton': 'ℹ️ ট্যাক্স স্ল্যাব ও রেয়াত সীমা দেখুন/লুকান',
+                'toggleInvestmentButton': 'ℹ️ বিনিয়োগের তালিকা দেখুন/লুকান',
+                'toggleTDSButton': 'ℹ️ TDS / অগ্রিম কর দেখুন/লুকান',
+                
+                'minTaxHeading': 'করদাতার অবস্থানভেদে ন্যূনতম কর', 
+                'locationHeader': 'এলাকার বিবরণ', 
+                'minTaxRateHeader': 'ন্যূনতম করের হার (টাকা)', 
+                
+                'slabDetailsHeading': 'ব্যক্তিগত আয়কর স্ল্যাব ও সীমা (আপডেট)',
+                'taxCategoryHeader': 'করদাতার ক্যাটাগরি',
+                'taxFreeLimitHeader': 'করমুক্ত সীমা (টাকা)',
+                'categoryParent': 'প্রতিবন্ধী সন্তানের/পোষ্যের অভিভাবক',
+                'nextIncomeHeader': 'পরবর্তী আয় (টাকা)',
+                'taxRateHeader': 'ট্যাক্স রেট',
+                'slabZero': 'প্রথম ৩,৫০,০০০ (করমুক্ত সীমার পর)',
+                'slab5Percent': 'পরবর্তী ১,০০,০০০',
+                'slab10Percent': 'পরবর্তী ৪,০০,০০০',
+                'slab15Percent': 'পরবর্তী ৫,০০,০০০',
+                'slab20Percent': 'পরবর্তী ৫,০০,০০০',
+                'slabRemaining': 'অবশিষ্ট মোট আয়ের উপর',
+                'incomeExamplePlaceholder': 'যেমন: 600000',
+                'clearButton': '🔄 সাফ করুন',
+
+                // Investment Items
+                'inv1': 'জীবন বীমা পলিসির প্রিমিয়াম / "Deferred Annuity"',
+                'inv2': 'ডিপোজিট পেনশন/মাসিক সঞ্চয় স্কিমে প্রদত্ত চাঁদা',
+                'inv3': 'সরকারি সিকিউরিটিজ, মিউচুয়াল ফান্ড, ইটিএফ ইত্যাদিতে বিনিয়োগ',
+                'inv4': 'অনুমোদিত স্টক এক্সচেঞ্জের সিকিউরিটিতে বিনিয়োগ',
+                'inv5': 'Provident Fund Act, 1925 অনুযায়ী করদাতার চাঁদা',
+                'inv6': 'অনুমোদিত ভবিষ্য তহবিলে করদাতা ও নিয়োগকর্তার চাঁদা',
+                'inv7': 'অনুমোদিত বার্ধক্য তহবিলে প্রদত্ত চাঁদা',
+                'inv8': 'কল্যাণ তহবিলে/গোষ্ঠী বীমা তহবিলে প্রদত্ত চাঁদা',
+                'inv9': 'যাকাত তহবিলে প্রদত্ত চাঁদা',
+                'inv10': 'অন্যান্য (বিবরণ দিন)',
+                
+                // Q&A Modal
+                'qaModalTitle': '❓ ট্যাক্স প্রশ্ন-উত্তর সেশন',
+                'qaModalSubtitle': 'আপনার প্রয়োজনীয় তথ্য দেখতে প্রশ্নটিতে ক্লিক করুন।',
+
+                // Alerts
+                'alertIncomePositive': '❌ আয়ের পরিমাণ অবশ্যই ধনাত্মক সংখ্যা হতে হবে।',
+            },
+            'en': {
+                'pageTitle': 'Professional Tax Calculator & Q&A',
+                'headerTitle': '🧮 Individual Tax Calculator & Q&A',
+                'headerSubtitle': 'Individual Income Tax Calculation for FY 2024-2025',
+                'langToggleBtn': 'বাংলা',
+                
+                // Tabs
+                'tab-tax': '🧮 Tax Calculator',
+                'tab-qa': '❓ Tax Q&A',
+
+                // Tax Calculator Tab
+                'taxCalcHeading': '🧮 Individual Tax Calculator (2024-2025)',
+                'taxCalcNote': '* In this calculation, for the purpose of tax rebate, \'A\' (Total income excluding tax-exempt income, income subject to reduced tax rate, and income subject to final tax liability) = Total Taxable Income is assumed.',
+                'incomeDetailsHeading': '1. Income Details & Taxpayer Type',
+                'taxableIncomeLabel': 'Total Taxable Annual Income (A) *',
+                'taxpayerCategoryLabel': 'Taxpayer Category *',
+                'categoryGeneral': 'General Taxpayer',
+                'categoryWomanSenior': 'Woman & Senior Citizen (65+)',
+                'categoryThirdGenderDisabled': 'Third Gender & Disabled Person',
+                'categoryFreedomFighter': 'Gazetted War-wounded Freedom Fighter',
+                'parentOfDisabledLabel': 'Parent/Guardian of Disabled Dependant?',
+                'noOption': 'No',
+                'yesOption': 'Yes',
+                'taxpayerLocationLabel': 'Taxpayer Location *', 
+                'locDhakaCtg': 'Dhaka N, Dhaka S & Chattogram City Corporation', 
+                'locOtherCity': 'Other City Corporations', 
+                'locOtherArea': 'Areas Other than City Corporations', 
+
+                'investmentDetailsHeading': '2. Investment Areas (Tax Rebate Eligible)',
+                'investmentSectorHeader': 'Investment Sector',
+                'investmentAmountHeader': 'Amount (BDT)',
+                'totalInvestmentLabel': 'Total Investment (B)',
+                
+                // NEW TDS/Advance Tax keys
+                'tdsDetailsHeading': '3. Advance & Tax Deducted at Source (TDS)',
+                'tdsSectorHeader': 'Source or Type',
+                'tdsAmountHeader': 'Amount (BDT)',
+                'tds1': 'Advance Tax Paid',
+                'tds2': 'TDS from Salary/Employment',
+                'tds3': 'TDS from Sanchayapatra Interest/Profit',
+                'tds4': 'TDS from Bank/Financial Institution',
+                'tds5': 'Car Advance Tax/AIT',
+                'tds6': 'Other TDS/Deposits',
+                'totalTDSLabel': 'Total Advance/Source Tax Deducted (C)',
+                
+                'calculateTaxButton': '🧮 Calculate Tax',
+                'grossTaxResultLabel': 'Gross Tax Payable (Excluding Rebate):',
+                'taxPayableBeforeTDSLabel': 'Tax Payable After Rebate:',
+                'totalTDSPaidLabel': 'Total Advance/Source Tax Deducted:',
+                'netTaxResultLabel': 'Final Net Tax Payable/Refundable:',
+                'minimumTaxApplied': '* Applicable Minimum Tax (', 
+                'currencyUnit': 'BDT',
+                'toggleSlabButton': 'ℹ️ Show/Hide Tax Slabs & Rebate Limits',
+                'toggleInvestmentButton': 'ℹ️ Show/Hide Investment List',
+                'toggleTDSButton': 'ℹ️ Show/Hide TDS / Advance Tax',
+                
+                'minTaxHeading': 'Minimum Tax by Taxpayer Location', 
+                'locationHeader': 'Location Description', 
+                'minTaxRateHeader': 'Minimum Tax Rate (BDT)', 
+                
+                'slabDetailsHeading': 'Individual Tax Slabs & Exemptions (Updated)',
+                'taxCategoryHeader': 'Taxpayer Category',
+                'taxFreeLimitHeader': 'Tax-Free Limit (BDT)',
+                'categoryParent': 'Parent/Guardian of Disabled Dependant',
+                'nextIncomeHeader': 'Next Income (BDT)',
+                'taxRateHeader': 'Tax Rate',
+                'slabZero': 'First 3,50,000 (after exemption)',
+                'slab5Percent': 'Next 1,00,000',
+                'slab10Percent': 'Next 4,00,000',
+                'slab15Percent': 'Next 5,00,000',
+                'slab20Percent': 'Next 5,00,000',
+                'slabRemaining': 'On the remaining income',
+                'incomeExamplePlaceholder': 'e.g.: 600000',
+                'clearButton': '🔄 Clear',
+
+                // Investment Items
+                'inv1': 'Life Insurance Premium / "Deferred Annuity"',
+                'inv2': 'Contribution to Deposit Pension/Monthly Savings Scheme',
+                'inv3': 'Investment in Govt. Securities, Mutual Fund, ETF etc.',
+                'inv4': 'Investment in Securities listed with Approved Stock Exchanges',
+                'inv5': 'Taxpayer\'s Contribution to PF as per PF Act, 1925',
+                'inv6': 'Contribution to Approved Provident Fund by Taxpayer and Employer',
+                'inv7': 'Contribution to Approved Retirement Fund',
+                'inv8': 'Contribution to Welfare Fund/Group Insurance Fund',
+                'inv9': 'Contribution to Zakat Fund',
+                'inv10': 'Others, if any (Details required)',
+                
+                // Q&A Modal
+                'qaModalTitle': '❓ Tax Q&A Session',
+                'qaModalSubtitle': 'Click on a question to see the answer.',
+
+                // Alerts
+                'alertIncomePositive': '❌ Income amount must be a positive number.',
+            }
+        };
+
+        // // --- Knowledge Base (Unchanged) ---
+        // const QA_LIST = [
+        //     { question: "আয়কর গণনার সাধারণ নিয়ম কী?", answer: "আয়কর গণনার জন্য প্রথমে মোট আয় নিরূপণ করতে হবে। এরপর মোট আয়ের উপর বিভিন্ন ধাপ অনুযায়ী কর নিরূপণ করতে হবে। সবশেষে নিরূপিত কর থেকে বিনিয়োগ রেয়াত (ছাড়) দিয়ে প্রদেয় কর নির্ধারণ করতে হবে।" },
+        //     { question: "সাধারণ করদাতার করমুক্ত সীমা কত?", answer: "সাধারণ করদাতার জন্য করমুক্ত সীমা হলো **৩,৫০,০০০ টাকা**।" },
+        //     { question: "মহিলা ও প্রবীণ করদাতার করমুক্ত সীমা কত?", answer: "মহিলা করদাতা এবং ৬৫ বছর বা তদূর্ধ্ব বয়সের করদাতার করমুক্ত আয়ের সীমা হলো **৪,০০,০০০ টাকা**।" },
+        //     { question: "তৃতীয় লিঙ্গ ও প্রতিবন্ধী ব্যক্তির করমুক্ত সীমা কত?", answer: "তৃতীয় লিঙ্গ এবং প্রতিবন্ধী স্বাভাবিক ব্যক্তি করদাতার করমুক্ত আয়ের সীমা হলো **৪,৭৫,০০০ টাকা**।" },
+        //     { question: "প্রতিবন্ধী সন্তানের অভিভাবকের জন্য অতিরিক্ত সুবিধা কী?", answer: "কোনো প্রতিবন্ধী ব্যক্তির পিতামাতা বা আইনানুগ অভিভাবকের প্রত্যেক সন্তান/পোষ্যের জন্য করমুক্ত আয়ের সীমা অতিরিক্ত **৫০,০০০ টাকা** অধিক হবে। পিতা ও মাতা উভয়েই করদাতা হলে যেকোনো একজন এই সুবিধা ভোগ করবেন।" },
+        //     { question: "কর রেয়াত (Tax Rebate) নির্ধারণের সূত্র কী?", answer: "আয়কর আইন, ২০২৩-এর ধারা ৭৮ অনুযায়ী, কর রেয়াত হলো **(ক) অথবা (খ) অথবা (গ)** এর মধ্যে যেটি সর্বনিম্ন। (ক = মোট আয়ের ৩%, খ = মোট বিনিয়োগের ১৫%, গ = ১০ লক্ষ টাকা)।" },
+        //     { question: "কর রেয়াতযোগ্য বিনিয়োগ এবং অনুদানের প্রধান খাতগুলো কী কী?", answer: `<strong style="display: block; margin-bottom: 10px;">একজন করদাতার কর রেয়াতযোগ্য বিনিয়োগ ও অনুদানের উল্লেখযোগ্য খাতগুলো নিচে দেওয়া হলো:</strong>
+        //         <ol style="padding-left: 20px; margin: 0; list-style-type: decimal;">
+        //             <li><strong>জীবন বীমার প্রিমিয়াম:</strong> পরিশোধিত জীবন বীমা পলিসির প্রিমিয়াম।</li>
+        //             <li>সরকারি কর্মচারীর প্রভিডেন্ট ফান্ডে চাঁদা।</li>
+        //             <li><strong>স্বীকৃত ভবিষ্য তহবিলে চাঁদা:</strong> নিয়োগকর্তা ও কর্মচারী কর্তৃক প্রদত্ত উভয় চাঁদা।</li>
+        //             <li>কল্যাণ তহবিল ও গোষ্ঠী বীমা তহবিলে চাঁদা।</li>
+        //             <li>সুপার অ্যানুয়েশন ফান্ডে প্রদত্ত চাঁদা।</li>
+        //             <li><strong>ডিপোজিট পেনশন স্কিম (DPS):</strong> যেকোনো তফসিলি ব্যাংক বা আর্থিক প্রতিষ্ঠানের ডিপোজিট পেনশন স্কিমে বার্ষিক সর্বোচ্চ ১,২০,০০০ টাকা বিনিয়োগ।</li>
+        //             <li><strong>সিকিউরিটেজ ক্রয়:</strong> যেকোনো সিকিউরিটেজ ক্রয়ে ৫,০০,০০০ টাকা পর্যন্ত বিনিয়োগ।</li>
+        //             <li><strong>স্টক এক্সচেঞ্জে বিনিয়োগ:</strong> বাংলাদেশের স্টক এক্সচেঞ্জে তালিকাভুক্ত কোম্পানির শেয়ার, স্টক, মিউচুয়াল ফান্ড বা ডিবেঞ্চারে বিনিয়োগ।</li>
+        //             <li><strong>জাতীয় পর্যায়ের প্রতিষ্ঠানে অনুদান:</strong> জাতির পিতার স্মৃতি রক্ষার্থে নিয়োজিত জাতীয় পর্যায়ের প্রতিষ্ঠানে অনুদান।</li>
+        //             <li><strong>যাকাত তহবিলে দান:</strong> যাকাত তহবিলে প্রদত্ত দান।</li>
+        //             <li><strong>অনুমোদিত দাতব্য হাসপাতালে দান:</strong> জাতীয় রাজস্ব বোর্ড কর্তৃক অনুমোদিত কোনো দাতব্য হাসপাতালে দান।</li>
+        //             <li>প্রতিবন্ধীদের কল্যাণে দান: প্রতিবন্ধীদের কল্যাণে স্থাপিত প্রতিষ্ঠানে দান।</li>
+        //             <li>মুক্তিযুদ্ধ জাদুঘরে দান।</li>
+        //             <li>আহসানিয়া ক্যান্সার হাসপাতালে দান।</li>
+        //             <li>আইসিডিডিআর,বি-তে দান (ICDDR,B)।</li>
+        //             <li>সিআরপি, সাভারে দান (CRP, Savar)।</li>
+        //             <li>জনকল্যাণমূলক বা শিক্ষাপ্রতিষ্ঠানে দান: সরকার কর্তৃক অনুমোদিত জনকল্যাণমূলক বা শিক্ষাপ্রতিষ্ঠানে দান।</li>
+        //             <li>এশিয়াটিক সোসাইটি, বাংলাদেশে দান।</li>
+        //             <li>ঢাকা আহসানিয়া মিশন ক্যান্সার হাসপাতালে দান।</li>
+        //             <li>মুক্তিযুদ্ধের স্মৃতি রক্ষার্থে নিয়োজিত প্রতিষ্ঠানে অনুদান: জাতীয় পর্যায়ের কোনো প্রতিষ্ঠানে অনুদান।</li>
+        //         </ol>
+        //     `},
+        //     { question: "করদাতার অবস্থানভেদে ন্যূনতম করের হার কেমন?", answer: "করমুক্ত সীমার ঊর্ধ্বের আয়ের ক্ষেত্রে প্রদেয় ন্যূনতম আয়কর এলাকাভেদে নিম্নরূপ:\n- **ঢাকা উঃ, দঃ ও চট্টগ্রাম সিটি কর্পোরেশন:** ৫,০০০ টাকা।\n- **অন্যান্য সিটি কর্পোরেশন:** ৪,০০০ টাকা।\n- **সিটি কর্পোরেশন ব্যতীত অন্যান্য এলাকা:** ৩,০০০ টাকা।\n\nপ্রদেয় করের পরিমাণ ন্যূনতম করের চেয়ে কম বা শূন্য হলেও ন্যূনতম কর পরিশোধ করতে হবে।" },
+        //     { question: "একাধিক স্থানে অবস্থান করলে ন্যূনতম কর কিভাবে নির্ধারিত হবে?", answer: "কোনো করদাতা একই আয়বর্ষে একাধিক স্থানে অবস্থান করলে, যে স্থানে তিনি **সর্বাধিককাল অবস্থান** করেছেন, সেই অবস্থানস্থলের জন্য প্রযোজ্য ন্যূনতম করহার তার ক্ষেত্রে প্রযোজ্য হবে। ব্যবসা আয়ের ক্ষেত্রে মুখ্য স্থান এবং চাকরিজীবীর ক্ষেত্রে অধিককাল কর্মরত থাকার স্থানটি বিবেচিত হবে।" }
+        // ];
+        
+        // // --- English Translations for Q&A (Unchanged) ---
+        // const QA_ENGLISH_ANSWERS = {
+        //     'qaQuestion0': 'What are the general rules for income tax calculation?',
+        //     'qaAnswer0': 'To calculate income tax, first determine the total income, then calculate tax based on the slabs. Finally, deduct the investment rebate (exemption) from the calculated tax to determine the payable tax.',
+            
+        //     'qaQuestion1': 'What is the tax-free limit for general taxpayers?',
+        //     'qaAnswer1': 'The tax-free limit for general taxpayers is **BDT 3,50,000**.',
+
+        //     'qaQuestion2': 'What is the tax-free limit for women and senior citizens?',
+        //     'qaAnswer2': 'The tax-free limit for women and senior citizens (65+) is **BDT 4,00,000**.',
+            
+        //     'qaQuestion3': 'What is the tax-free limit for third gender and disabled individuals?',
+        //     'qaAnswer3': 'The tax-free limit for third gender and disabled individuals is **BDT 4,75,000**.',
+            
+        //     'qaQuestion4': 'What is the additional benefit for parents of disabled children?',
+        //     'qaAnswer4': 'Parents or legal guardians of a disabled dependent receive an additional **BDT 50,000** tax-free limit per dependent. If both parents are taxpayers, only one can claim this benefit.',
+            
+        //     'qaQuestion5': 'What is the formula for calculating Tax Rebate?',
+        //     'qaAnswer5': 'According to Section 78 of the Income Tax Act, 2023, the tax rebate is the minimum of **(A), (B), or (C)**. (A = 3% of total income, B = 15% of total investment, C = BDT 10 lakh).',
+
+        //     'qaQuestion6': 'What are the main categories of tax-rebate eligible investments and donations?',
+        //     'qaAnswer6': `<strong style="display: block; margin-bottom: 10px;">The notable categories of tax-rebate eligible investments and donations are as follows:</strong>
+        //         <ol style="padding-left: 20px; margin: 0; list-style-type: decimal;">
+        //             <li><strong>Life Insurance Premium:</strong> Premium paid for life insurance policies.</li>
+        //             <li>Contribution to Government Employee's Provident Fund.</li>
+        //             <li><strong>Contribution to Recognized Provident Fund:</strong> Both employer and employee contributions.</li>
+        //             <li>Contribution to Welfare Fund & Group Insurance Fund.</li>
+        //             <li>Contribution to Superannuation Fund.</li>
+        //             <li><strong>Deposit Pension Scheme (DPS):</strong> Annual investment up to BDT 1,20,000 in DPS of any scheduled bank or financial institution.</li>
+        //             <li><strong>Purchase of Securities:</strong> Investment up to BDT 5,00,000 in any security purchase.</li>
+        //             <li><strong>Investment in Stock Exchanges:</strong> Investment in shares, stocks, mutual funds, or debentures of companies listed with Bangladesh Stock Exchanges.</li>
+        //             <li><strong>Donation to National Level Institutions:</strong> Donation to national level institutions dedicated to preserving the memory of the Father of the Nation.</li>
+        //             <li><strong>Donation to Zakat Fund:</strong> Donation provided to the Zakat fund.</li>
+        //             <li><strong>Donation to Approved Charitable Hospital:</strong> Donation to any charitable hospital approved by the National Board of Revenue.</li>
+        //             <li>Donation for the welfare of the disabled: Donation to institutions established for the welfare of the disabled.</li>
+        //             <li>Donation to Liberation War Museum.</li>
+        //             <li>Donation to Ahsania Cancer Hospital.</li>
+        //             <li>Donation to ICDDR,B.</li>
+        //             <li>Donation to CRP, Savar.</li>
+        //             <li>Donation to Public Welfare or Educational Institutions: Donation to public welfare or educational institutions approved by the government.</li>
+        //             <li>Donation to Asiatic Society, Bangladesh.</li>
+        //             <li>Donation to Dhaka Ahsania Mission Cancer Hospital.</li>
+        //             <li>Donation to Institutions dedicated to preserving the memory of the Liberation War: Donation to any national level institution.</li>
+        //         </ol>
+        //     `,
+
+        //     'qaQuestion7': 'What is the minimum tax rate based on taxpayer location?',
+        //     'qaAnswer7': 'The minimum tax payable, if income exceeds the tax-free limit, is as follows:\n- **Dhaka N, Dhaka S & Chattogram City Corporation:** BDT 5,000.\n- **Other City Corporations:** BDT 4,000.\n- **Areas Other than City Corporations:** BDT 3,000.\n\nThe minimum tax must be paid even if the calculated tax (after rebate) is less than the minimum, zero, or negative.',
+            
+        //     'qaQuestion8': 'How is minimum tax determined for taxpayers residing in multiple locations?',
+        //     'qaAnswer8': 'If a taxpayer resides in multiple locations in the same tax year, the minimum tax rate applicable to the location where they resided for the **longest period** will be applied. For business income, the principal place of business is considered, and for salaried individuals, the place where they were employed for the longest period.'
+        // };
+
+        // --- Knowledge Base (Updated with Return Filing Q&A) ---
+        const QA_LIST = [
+            { question: "আয়কর গণনার সাধারণ নিয়ম কী?", answer: "আয়কর গণনার জন্য প্রথমে মোট আয় নিরূপণ করতে হবে। এরপর মোট আয়ের উপর বিভিন্ন ধাপ অনুযায়ী কর নিরূপণ করতে হবে। সবশেষে নিরূপিত কর থেকে বিনিয়োগ রেয়াত (ছাড়) দিয়ে প্রদেয় কর নির্ধারণ করতে হবে।" },
+            { question: "সাধারণ করদাতার করমুক্ত সীমা কত?", answer: "সাধারণ করদাতার জন্য করমুক্ত সীমা হলো **৩,৫০,০০০ টাকা**।" },
+            { question: "মহিলা ও প্রবীণ করদাতার করমুক্ত সীমা কত?", answer: "মহিলা করদাতা এবং ৬৫ বছর বা তদূর্ধ্ব বয়সের করদাতার করমুক্ত আয়ের সীমা হলো **৪,০০,০০০ টাকা**।" },
+            { question: "তৃতীয় লিঙ্গ ও প্রতিবন্ধী ব্যক্তির করমুক্ত সীমা কত?", answer: "তৃতীয় লিঙ্গ এবং প্রতিবন্ধী স্বাভাবিক ব্যক্তি করদাতার করমুক্ত আয়ের সীমা হলো **৪,৭৫,০০০ টাকা**।" },
+            { question: "প্রতিবন্ধী সন্তানের অভিভাবকের জন্য অতিরিক্ত সুবিধা কী?", answer: "কোনো প্রতিবন্ধী ব্যক্তির পিতামাতা বা আইনানুগ অভিভাবকের প্রত্যেক সন্তান/পোষ্যের জন্য করমুক্ত আয়ের সীমা অতিরিক্ত **৫০,০০০ টাকা** অধিক হবে। পিতা ও মাতা উভয়েই করদাতা হলে যেকোনো একজন এই সুবিধা ভোগ করবেন।" },
+            { question: "কর রেয়াত (Tax Rebate) নির্ধারণের সূত্র কী?", answer: "আয়কর আইন, ২০২৩-এর ধারা ৭৮ অনুযায়ী, কর রেয়াত হলো **(ক) অথবা (খ) অথবা (গ)** এর মধ্যে যেটি সর্বনিম্ন। (ক = মোট আয়ের ৩%, খ = মোট বিনিয়োগের ১৫%, গ = ১০ লক্ষ টাকা)।" },
+            { question: "কর রেয়াতযোগ্য বিনিয়োগ এবং অনুদানের প্রধান খাতগুলো কী কী?", answer: `<strong style="display: block; margin-bottom: 10px;">একজন করদাতার কর রেয়াতযোগ্য বিনিয়োগ ও অনুদানের উল্লেখযোগ্য খাতগুলো নিচে দেওয়া হলো:</strong>
+                <ol style="padding-left: 20px; margin: 0; list-style-type: decimal;">
+                    <li><strong>জীবন বীমার প্রিমিয়াম:</strong> পরিশোধিত জীবন বীমা পলিসির প্রিমিয়াম।</li>
+                    <li>সরকারি কর্মচারীর প্রভিডেন্ট ফান্ডে চাঁদা।</li>
+                    <li><strong>স্বীকৃত ভবিষ্য তহবিলে চাঁদা:</strong> নিয়োগকর্তা ও কর্মচারী কর্তৃক প্রদত্ত উভয় চাঁদা।</li>
+                    <li>কল্যাণ তহবিল ও গোষ্ঠী বীমা তহবিলে চাঁদা।</li>
+                    <li>সুপার অ্যানুয়েশন ফান্ডে প্রদত্ত চাঁদা।</li>
+                    <li><strong>ডিপোজিট পেনশন স্কিম (DPS):</strong> যেকোনো তফসিলি ব্যাংক বা আর্থিক প্রতিষ্ঠানের ডিপোজিট পেনশন স্কিমে বার্ষিক সর্বোচ্চ ১,২০,০০০ টাকা বিনিয়োগ।</li>
+                    <li><strong>সিকিউরিটেজ ক্রয়:</strong> যেকোনো সিকিউরিটেজ ক্রয়ে ৫,০০,০০০ টাকা পর্যন্ত বিনিয়োগ।</li>
+                    <li><strong>স্টক এক্সচেঞ্জে বিনিয়োগ:</strong> বাংলাদেশের স্টক এক্সচেঞ্জে তালিকাভুক্ত কোম্পানির শেয়ার, স্টক, মিউচুয়াল ফান্ড বা ডিবেঞ্চারে বিনিয়োগ।</li>
+                    <li><strong>জাতীয় পর্যায়ের প্রতিষ্ঠানে অনুদান:</strong> জাতির পিতার স্মৃতি রক্ষার্থে নিয়োজিত জাতীয় পর্যায়ের প্রতিষ্ঠানে অনুদান।</li>
+                    <li><strong>যাকাত তহবিলে দান:</strong> যাকাত তহবিলে প্রদত্ত দান।</li>
+                    <li><strong>অনুমোদিত দাতব্য হাসপাতালে দান:</strong> জাতীয় রাজস্ব বোর্ড কর্তৃক অনুমোদিত কোনো দাতব্য হাসপাতালে দান।</li>
+                    <li>প্রতিবন্ধীদের কল্যাণে দান: প্রতিবন্ধীদের কল্যাণে স্থাপিত প্রতিষ্ঠানে দান।</li>
+                    <li>মুক্তিযুদ্ধ জাদুঘরে দান।</li>
+                    <li>আহসানিয়া ক্যান্সার হাসপাতালে দান।</li>
+                    <li>আইসিডিডিআর,বি-তে দান (ICDDR,B)।</li>
+                    <li>সিআরপি, সাভারে দান (CRP, Savar)।</li>
+                    <li>জনকল্যাণমূলক বা শিক্ষাপ্রতিষ্ঠানে দান: সরকার কর্তৃক অনুমোদিত জনকল্যাণমূলক বা শিক্ষাপ্রতিষ্ঠানে দান।</li>
+                    <li>এশিয়াটিক সোসাইটি, বাংলাদেশে দান।</li>
+                    <li>ঢাকা আহসানিয়া মিশন ক্যান্সার হাসপাতালে দান।</li>
+                    <li>মুক্তিযুদ্ধের স্মৃতি রক্ষার্থে নিয়োজিত প্রতিষ্ঠানে অনুদান: জাতীয় পর্যায়ের কোনো প্রতিষ্ঠানে অনুদান।</li>
+                </ol>
+            `},
+            { question: "করদাতার অবস্থানভেদে ন্যূনতম করের হার কেমন?", answer: "করমুক্ত সীমার ঊর্ধ্বের আয়ের ক্ষেত্রে প্রদেয় ন্যূনতম আয়কর এলাকাভেদে নিম্নরূপ:\n- **ঢাকা উঃ, দঃ ও চট্টগ্রাম সিটি কর্পোরেশন:** ৫,০০০ টাকা।\n- **অন্যান্য সিটি কর্পোরেশন:** ৪,০০০ টাকা।\n- **সিটি কর্পোরেশন ব্যতীত অন্যান্য এলাকা:** ৩,০০০ টাকা।\n\nপ্রদেয় করের পরিমাণ ন্যূনতম করের চেয়ে কম বা শূন্য হলেও ন্যূনতম কর পরিশোধ করতে হবে।" },
+            { question: "একাধিক স্থানে অবস্থান করলে ন্যূনতম কর কিভাবে নির্ধারিত হবে?", answer: "কোনো করদাতা একই আয়বর্ষে একাধিক স্থানে অবস্থান করলে, যে স্থানে তিনি **সর্বাধিককাল অবস্থান** করেছেন, সেই অবস্থানস্থলের জন্য প্রযোজ্য ন্যূনতম করহার তার ক্ষেত্রে প্রযোজ্য হবে। ব্যবসা আয়ের ক্ষেত্রে মুখ্য স্থান এবং চাকরিজীবীর ক্ষেত্রে অধিককাল কর্মরত থাকার স্থানটি বিবেচিত হবে।" },
+            
+            // --- NEW Q&A Section: Return Filing Obligations ---
+            { question: "স্বাভাবিক পুরুষ করদাতার করমুক্ত আয়ের সীমা কত?", answer: "স্বাভাবিক পুরুষ করদাতার করমুক্ত আয়ের সীমা হলো **৩,৫০,০০০ টাকা**। এই সীমার বেশি আয় হলে রিটার্ন দাখিল করতে হবে।" },
+            { question: "মহিলা, প্রবীণ (৬৫+) ও তৃতীয় লিঙ্গের করমুক্ত আয়ের সীমা কত?", answer: "মহিলা ও প্রবীণ (৬৫+) করদাতার জন্য সীমা **৪,০০,০০০ টাকা**। তৃতীয় লিঙ্গের ও প্রতিবন্ধী করদাতার জন্য সীমা **৪,৭৫,০০০ টাকা**।" },
+            { question: "করমুক্ত আয় না থাকলেও কাদের আবশ্যিকভাবে রিটার্ন দাখিল করতে হয়?", answer: "ফার্মের অংশীদার, কোম্পানির শেয়ারহোল্ডার পরিচালক, গণকর্মচারী, নির্বাহী বা ব্যবস্থাপনা পদে বেতনভোগী কর্মী এবং **২০ লক্ষাধিক টাকার ঋণ গ্রহীতা** সহ নির্দিষ্ট শর্তাধীন ব্যক্তিগণকে আবশ্যিকভাবে রিটার্ন দাখিল করতে হয়।" },
+            { question: "কোন কোন পরিষেবা পেতে রিটার্ন দাখিলের প্রমাণ বাধ্যতামূলক?", answer: "আমদানি বা রপ্তানি নিবন্ধন সনদ প্রাপ্তি, ট্রেড লাইসেন্স বা ড্রাগ লাইসেন্স নবায়ন, বিদ্যুৎ/গ্যাস সংযোগ বহাল রাখা, **১০ লক্ষাধিক টাকার জমি/অ্যাপার্টমেন্ট নিবন্ধন**, ক্রেডিট কার্ড প্রাপ্তি, এবং আগ্নেয়াস্ত্র লাইসেন্স প্রাপ্তি সহ নির্দিষ্ট ৪৪টি পরিষেবা পেতে রিটার্ন দাখিলের প্রমাণ (প্রমাণপত্র) বাধ্যতামূলক।" },
+            { question: "স্বাভাবিক ব্যক্তি করদাতার জন্য 'কর দিবস' কোনটি?", answer: "প্রতি বছর **৩০ নভেম্বর** হলো স্বাভাবিক ব্যক্তি করদাতার জন্য কর দিবস (রিটার্ন দাখিলের সর্বশেষ তারিখ)।" },
+            { question: "বর্তমানে স্বাভাবিক ব্যক্তি করদাতাদের জন্য রিটার্ন দাখিলের পদ্ধতি কী?", answer: "বর্তমানে কেবল **স্বনির্ধারণী (Self-Assessment)** পদ্ধতিতে রিটার্ন দাখিল করতে হবে। সাধারণ পদ্ধতিতে রিটার্ন দাখিলের কোনো সুযোগ নেই।" },
+            { question: "রিটার্ন দাখিল না করলে কী হতে পারে?", answer: "বাধ্যতামূলক পরিষেবা থেকে বঞ্চিত হওয়া, উপকর কমিশনার কর্তৃক **জরিমানা** (Penalty) ও একতরফাভাবে নির্ধারিত কর পরিশোধের সম্মুখীন হওয়া।" },
+            { question: "আবশ্যিকভাবে রিটার্ন দাখিল করতে হবে এমন সকল শর্ত কী কী?", 
+                answer: `<strong style="display: block; margin-bottom: 5px; color: #667eea;">১. করযোগ্য আয়ের ভিত্তিতে (উর্ধ্বসীমা)</strong>
+                    <ul style="list-style-type: disc; padding-left: 25px;">
+                        <li>স্বাভাবিক পুরুষ করদাতা: ৩,৫০,০০০ টাকার বেশি</li>
+                        <li>মহিলা এবং ৬৫ বছর বা তদূর্ধ্ব বয়স্ক: ৪,০০,০০০ টাকার বেশি</li>
+                        <li>তৃতীয় লিঙ্গ/প্রতিবন্ধী করদাতা: ৪,৭৫,০০০ টাকার বেশি</li>
+                        <li>গেজেটভুক্ত যুদ্ধাহত মুক্তিযোদ্ধা: ৫,০০,০০০ টাকার বেশি</li>
+                    </ul>
+                    <strong style="display: block; margin-top: 10px; margin-bottom: 5px; color: #667eea;">২. আবশ্যিক শর্তসমূহ (করযোগ্য আয় না থাকলেও)</strong>
+                    <ol style="padding-left: 20px;">
+                        <li>আয়বর্ষের পূর্ববর্তী তিন বছরের যেকোনো বছর কর নির্ধারণ হয়ে থাকলে বা তার আয় করযোগ্য হয়ে থাকলে।</li>
+                        <li>কোনো ফার্মের অংশীদার হলে, কোম্পানির শেয়ারহোল্ডার পরিচালক বা কর্মচারী হলে।</li>
+                        <li>গণকর্মচারী, নির্বাহী বা ব্যবস্থাপনা পদে বেতনভোগী কর্মী হলে।</li>
+                        <li>কর অব্যাহতত প্রাপ্ত বা হ্রাসকৃত হারে করযোগ্য আয় থাকলে।</li>
+                        <li>কর আরোপযোগ্য আয় না থাকা সাপেক্ষে, ২০ লক্ষাধিক টাকার ঋণ গ্রহণে।</li>
+                        <li>**গুরুত্বপূর্ণ লাইসেন্স/সংযোগ প্রাপ্তি/নবায়ন:** আমদানি/রপ্তানি নিবন্ধন সনদ, ট্রেড লাইসেন্স, ড্রাগ লাইসেন্স, ফায়ার লাইসেন্স, পরিবেশ ছাড়পত্র, বিএসটিআই লাইসেন্স, গ্যাসের বাণিজ্যিক/শিল্প সংযোগ (সিটি কর্পোরেশন এলাকায় আবাসিক গ্যাস সংযোগ সহ), বীমা কোম্পানির এজেন্সী সার্টিফিকেট।</li>
+                        <li>**সম্পত্তি/আর্থিক লেনদেন:** সিটি কর্পোরেশন/পৌরসভা/ক্যান্টনমেন্ট বোর্ড এলাকায় ১০ লক্ষাধিক টাকার জমি/অ্যাপার্টমেন্ট নিবন্ধন, ১০ লক্ষাধিক টাকার মেয়াদী আমানত, ৫ লক্ষাধিক টাকার পোস্ট অফিস সঞ্চয়ী হিসাব, ৫ লক্ষাধিক টাকার সঞ্চয়পত্র ক্রয়, আগ্নেয়াস্ত্রের লাইসেন্স, ক্রেডিট কার্ড প্রাপ্তি/বহাল রাখা।</li>
+                        <li>**পেশাগত ও অন্যান্য:** স্বীকৃত পেশাজীবী সংস্থার সদস্যপদ, ক্লাব সদস্যপদ, নিকাহ্ রেজিস্ট্রার লাইসেন্স, মোটরযানের নিবন্ধন/ফিটনেস নবায়ন (দ্বি/ত্রি-চক্র ব্যতীত), নির্বাচনে অংশগ্রহণ।</li>
+                        <li>মোবাইল ব্যাংকিং/ইলেকট্রনিক উপায়ে কমিশন, ফি বা অর্থ প্রাপ্তি, কোম্পানি হতে অ্যাডভাইজরি/ক্যাটারিং/ইভেন্ট ম্যানেজমেন্ট সার্ভিসের মাধ্যমে অর্থ প্রাপ্তি, MPO ভুক্তির মাধ্যমে সরকার হতে মাসিক ১৬ হাজার টাকার ঊর্ধ্বে কোনো অর্থ প্রাপ্তি।</li>
+                    </ol>`
+            }
+            // If you had more Q&A, they would follow here...
+        ];
+        
+        // --- English Translations for Q&A (Updated with Return Filing Q&A) ---
+        const QA_ENGLISH_ANSWERS = {
+            'qaQuestion0': 'What are the general rules for income tax calculation?',
+            'qaAnswer0': 'To calculate income tax, first determine the total income, then calculate tax based on the slabs. Finally, deduct the investment rebate (exemption) from the calculated tax to determine the payable tax.',
+            
+            'qaQuestion1': 'What is the tax-free limit for general taxpayers?',
+            'qaAnswer1': 'The tax-free limit for general taxpayers is **BDT 3,50,000**.',
+
+            'qaQuestion2': 'What is the tax-free limit for women and senior citizens?',
+            'qaAnswer2': 'The tax-free limit for women and senior citizens (65+) is **BDT 4,00,000**.',
+            
+            'qaQuestion3': 'What is the tax-free limit for third gender and disabled individuals?',
+            'qaAnswer3': 'The tax-free limit for third gender and disabled individuals is **BDT 4,75,000**.',
+            
+            'qaQuestion4': 'What is the additional benefit for parents of disabled children?',
+            'qaAnswer4': 'Parents or legal guardians of a disabled dependent receive an additional **BDT 50,000** tax-free limit per dependent. If both parents are taxpayers, only one can claim this benefit.',
+            
+            'qaQuestion5': 'What is the formula for calculating Tax Rebate?',
+            'qaAnswer5': 'According to Section 78 of the Income Tax Act, 2023, the tax rebate is the minimum of **(A), (B), or (C)**. (A = 3% of total income, B = 15% of total investment, C = BDT 10 lakh).',
+
+            'qaQuestion6': 'What are the main categories of tax-rebate eligible investments and donations?',
+            'qaAnswer6': `<strong style="display: block; margin-bottom: 10px;">The notable categories of tax-rebate eligible investments and donations are as follows:</strong>
+                <ol style="padding-left: 20px; margin: 0; list-style-type: decimal;">
+                    <li><strong>Life Insurance Premium:</strong> Premium paid for life insurance policies.</li>
+                    <li>Contribution to Government Employee's Provident Fund.</li>
+                    <li><strong>Contribution to Recognized Provident Fund:</strong> Both employer and employee contributions.</li>
+                    <li>Contribution to Welfare Fund & Group Insurance Fund.</li>
+                    <li>Contribution to Superannuation Fund.</li>
+                    <li><strong>Deposit Pension Scheme (DPS):</strong> Annual investment up to BDT 1,20,000 in DPS of any scheduled bank or financial institution.</li>
+                    <li><strong>Purchase of Securities:</strong> Investment up to BDT 5,00,000 in any security purchase.</li>
+                    <li><strong>Investment in Stock Exchanges:</strong> Investment in shares, stocks, mutual funds, or debentures of companies listed with Bangladesh Stock Exchanges.</li>
+                    <li><strong>Donation to National Level Institutions:</strong> Donation to national level institutions dedicated to preserving the memory of the Father of the Nation.</li>
+                    <li><strong>Donation to Zakat Fund:</strong> Donation provided to the Zakat fund.</li>
+                    <li><strong>Donation to Approved Charitable Hospital:</strong> Donation to any charitable hospital approved by the National Board of Revenue.</li>
+                    <li>Donation for the welfare of the disabled: Donation to institutions established for the welfare of the disabled.</li>
+                    <li>Donation to Liberation War Museum.</li>
+                    <li>Donation to Ahsania Cancer Hospital.</li>
+                    <li>Donation to ICDDR,B.</li>
+                    <li>Donation to CRP, Savar.</li>
+                    <li>Donation to Public Welfare or Educational Institutions: Donation to public welfare or educational institutions approved by the government.</li>
+                    <li>Donation to Asiatic Society, Bangladesh.</li>
+                    <li>Donation to Dhaka Ahsania Mission Cancer Hospital.</li>
+                    <li>Donation to Institutions dedicated to preserving the memory of the Liberation War: Donation to any national level institution.</li>
+                </ol>
+            `,
+
+            'qaQuestion7': 'What is the minimum tax rate based on taxpayer location?',
+            'qaAnswer7': 'The minimum tax payable, if income exceeds the tax-free limit, is as follows:\n- **Dhaka N, Dhaka S & Chattogram City Corporation:** BDT 5,000.\n- **Other City Corporations:** BDT 4,000.\n- **Areas Other than City Corporations:** BDT 3,000.\n\nThe minimum tax must be paid even if the calculated tax (after rebate) is less than the minimum, zero, or negative.',
+            
+            'qaQuestion8': 'How is minimum tax determined for taxpayers residing in multiple locations?',
+            'qaAnswer8': 'If a taxpayer resides in multiple locations in the same tax year, the minimum tax rate applicable to the location where they resided for the **longest period** will be applied. For business income, the principal place of business is considered, and for salaried individuals, the place where they were employed for the longest period.',
+
+            'qaQuestion9': 'What is the tax-free income limit for general male taxpayers?',
+            'qaAnswer9': 'The tax-free income limit for a general male taxpayer is **BDT 3,50,000**. Return filing is mandatory if the income exceeds this limit.',
+            
+            'qaQuestion10': 'What is the tax-free income limit for women, senior (65+), and third-gender taxpayers?',
+            'qaAnswer10': 'For women and senior citizens (65+): **BDT 4,00,000**. For third-gender and disabled taxpayers: **BDT 4,75,000**.',
+            
+            'qaQuestion11': 'Who must file a return even if their income is below the tax-free limit?',
+            'qaAnswer11': 'Partners of a firm, shareholder directors of a company, public servants, employees on salary in executive/managerial posts, and individuals who have taken a loan of **over BDT 20 lakh**, among others, must compulsorily file a return.',
+            
+            'qaQuestion12': 'For which services is proof of return submission mandatory?',
+            'qaAnswer12': 'Obtaining import/export registration certificates, renewal of Trade License/Drug License, retaining electricity/gas connection, registering land/apartment worth over BDT 10 lakh, obtaining a credit card, and obtaining a firearm license are some of the services that require mandatory proof of return submission.',
+            
+            'qaQuestion13': 'What is the \'Tax Day\' for a general individual taxpayer?',
+            'qaAnswer13': 'The \'Tax Day\' (the final date for filing a return) for a general individual taxpayer is **November 30** of every year.',
+            
+            'qaQuestion14': 'What is the current method of return filing for general individual taxpayers?',
+            'qaAnswer14': 'Currently, return must be filed only through the **Self-Assessment** method. There is no scope for filing returns through the General method.',
+            
+            'qaQuestion15': 'What are the consequences of not filing a return?',
+            'qaAnswer15': 'Consequences include being deprived of mandatory services, facing fines/penalties imposed by the Deputy Commissioner of Taxes, and having tax determined unilaterally.',
+            
+            'qaQuestion16': 'What are all the conditions that compel return filing?', 
+                answer: `<strong style="display: block; margin-bottom: 5px; color: #667eea;">1. Based on Taxable Income (Above Limit)</strong>
+                    <ul style="list-style-type: disc; padding-left: 25px;">
+                        <li>General Male Taxpayer: Over BDT 3,50,000</li>
+                        <li>Woman and Senior Citizen (65+): Over BDT 4,00,000</li>
+                        <li>Third Gender/Disabled Taxpayer: Over BDT 4,75,000</li>
+                        <li>Gazetted War-wounded Freedom Fighter: Over BDT 5,00,000</li>
+                    </ul>
+                    <strong style="display: block; margin-top: 10px; margin-bottom: 5px; color: #667eea;">2. Compulsory Conditions (Irrespective of Taxable Income)</strong>
+                    <ol style="padding-left: 20px;">
+                        <li>If tax was assessed or income was taxable in any of the preceding three years.</li>
+                        <li>If a partner of a firm, shareholder director, or employee of a company.</li>
+                        <li>Public servant, or employed in executive/managerial posts.</li>
+                        <li>If possessing tax-exempt or reduced-rate taxable income.</li>
+                        <li>Taking a loan exceeding BDT 20 lakh (if income is not taxable).</li>
+                        <li>**Key Licenses/Connections:** Import/Export registration, Trade License, Drug License, Fire License, Environmental clearance, BSTI license, Commercial/Industrial gas connection (including residential gas connection in City Corporation areas), Insurance agency certificate.</li>
+                        <li>**Property/Financial Transactions:** Registration of land/apartment worth over BDT 10 lakh in City Corporation/Pourasabha/Cantonment Board area, fixed deposit over BDT 10 lakh, Post office savings account over BDT 5 lakh, purchase of Sanchayapatra over BDT 5 lakh, credit card, firearm license.</li>
+                        <li>**Professional & Others:** Membership of recognized professional bodies, club membership, Nikah Registrar license, registration/fitness renewal of motor vehicles (excluding two/three-wheelers), participating in elections.</li>
+                        <li>Receiving commission/fees/other money via mobile banking/electronic means, receiving money for advisory/catering/event management services from a company, receiving over BDT 16,000 monthly from the government through MPO enrollment.</li>
+                    </ol>`
+        };
+
+        // Populate the translations object with Q&A keys
+        for (let i = 0; i < QA_LIST.length; i++) {
+            translations['en']['qaQuestion' + i] = QA_ENGLISH_ANSWERS['qaQuestion' + i];
+            translations['en']['qaAnswer' + i] = QA_ENGLISH_ANSWERS['qaAnswer' + i];
+        }
+
+
+        const investmentItems = [
+            'inv1', 'inv2', 'inv3', 'inv4', 'inv5', 'inv6', 'inv7', 'inv8', 'inv9', 'inv10'
+        ];
+        
+        // --- TDS/Advance Tax Items List ---
+        const tdsItems = [
+            'tds1', 'tds2', 'tds3', 'tds4', 'tds5', 'tds6'
+        ];
+        
+        // --- Data Storage/Retrieval ---
+
+        function saveInputValues() {
+            // Save main inputs
+            localStorage.setItem('taxableIncome', document.getElementById('taxableIncome').value);
+            localStorage.setItem('taxpayerCategory', document.getElementById('taxpayerCategory').value);
+            localStorage.setItem('isParentOfDisabled', document.getElementById('isParentOfDisabled').value);
+            localStorage.setItem('taxpayerLocation', document.getElementById('taxpayerLocation').value);
+
+            // Save investment values
+            const investValues = {};
+            investmentItems.forEach((key, index) => {
+                const input = document.getElementById(`inv-${index + 1}`);
+                if (input) investValues[key] = input.value;
+            });
+            localStorage.setItem(LS_INVESTMENT_VALUES, JSON.stringify(investValues));
+            
+            // Save TDS values
+            const tdsValues = {};
+            tdsItems.forEach((key, index) => {
+                const input = document.getElementById(`tds-${index + 1}`);
+                if (input) tdsValues[key] = input.value;
+            });
+            localStorage.setItem(LS_TDS_VALUES, JSON.stringify(tdsValues));
+        }
+
+        function loadInputValues() {
+            // Load main inputs and set them on the page
+            document.getElementById('taxableIncome').value = localStorage.getItem('taxableIncome') || '0';
+            document.getElementById('taxpayerCategory').value = localStorage.getItem('taxpayerCategory') || 'general';
+            document.getElementById('isParentOfDisabled').value = localStorage.getItem('isParentOfDisabled') || 'no';
+            document.getElementById('taxpayerLocation').value = localStorage.getItem('taxpayerLocation') || 'dhaka_ctg';
+        }
+
+
+        // --- Helper function to populate the investment table ---
+        function populateInvestmentTable() {
+            const tbody = document.getElementById('investmentTableBody');
+            if (!tbody) return;
+
+            // Load saved values
+            const investValues = JSON.parse(localStorage.getItem(LS_INVESTMENT_VALUES)) || {};
+            
+            tbody.innerHTML = ''; // Clear existing rows
+
+            investmentItems.forEach((key, index) => {
+                const id = `inv-${index + 1}`;
+                const value = investValues[key] || '0';
+
+                const tr = document.createElement('tr');
+                // *** FIX: oninput calls saveInputValues() only, calculation is done by button click ***
+                tr.innerHTML = `
+                    <td data-key="${key}">${translations[currentLang][key]}</td>
+                    <td><input type="number" min="0" value="${value}" id="${id}" oninput="saveInputValues()"></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            calculateTotalInvestment(false); 
+        }
+        
+        // --- Helper function to populate the TDS table ---
+        function populateTDSTable() {
+            const tbody = document.getElementById('tdsTableBody');
+            if (!tbody) return;
+            
+            // Load saved values
+            const tdsValues = JSON.parse(localStorage.getItem(LS_TDS_VALUES)) || {};
+
+            tbody.innerHTML = ''; // Clear existing rows
+
+            tdsItems.forEach((key, index) => {
+                const id = `tds-${index + 1}`;
+                const value = tdsValues[key] || '0';
+
+                const tr = document.createElement('tr');
+                // *** FIX: oninput calls saveInputValues() only, calculation is done by button click ***
+                tr.innerHTML = `
+                    <td data-key="${key}">${translations[currentLang][key]}</td>
+                    <td><input type="number" min="0" value="${value}" id="${id}" oninput="saveInputValues()"></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            calculateTotalTDS(false);
+        }
+
+        // --- Helper function to calculate total investment (internal) ---
+        function calculateTotalInvestment(shouldCalculateTax = true) {
+            let total = 0;
+            investmentItems.forEach((key, index) => {
+                const input = document.getElementById(`inv-${index + 1}`);
+                if (input) {
+                    total += parseInt(input.value) || 0;
+                }
+            });
+            document.getElementById('totalInvestmentDisplay').textContent = formatNumber(total);
+            
+            // Calculation is strictly by button click, so we remove the shouldCalculateTax logic
+            return total;
+        }
+        
+        // --- Helper function to calculate total TDS (internal) ---
+        function calculateTotalTDS(shouldCalculateTax = true) {
+            let total = 0;
+            tdsItems.forEach((key, index) => {
+                const input = document.getElementById(`tds-${index + 1}`);
+                if (input) {
+                    total += parseInt(input.value) || 0;
+                }
+            });
+            document.getElementById('totalTDSDisplay').textContent = formatNumber(total);
+            
+            // Calculation is strictly by button click, so we remove the shouldCalculateTax logic
+            return total;
+        }
+
+        // --- Helper function to populate the Q&A Accordion (Unchanged) ---
+        function populateQAList() {
+            const qaListContainer = document.getElementById('qaList');
+            if (!qaListContainer) return;
+
+            qaListContainer.innerHTML = ''; // Clear existing list
+
+            QA_LIST.forEach((item, index) => {
+                const qaItem = document.createElement('div');
+                qaItem.classList.add('qa-item');
+                qaItem.setAttribute('data-index', index);
+                
+                // Get translated text
+                const questionKey = 'qaQuestion' + index;
+                const answerKey = 'qaAnswer' + index;
+
+                // Dynamic translation based on currentLang
+                const finalQuestion = translations[currentLang][questionKey] || item.question;
+                const finalAnswer = translations[currentLang][answerKey] || item.answer;
+
+
+                qaItem.innerHTML = `
+                    <div class="qa-question" onclick="toggleAnswer(this)">${finalQuestion}</div>
+                    <div class="qa-answer">${finalAnswer}</div>
+                `;
+                qaListContainer.appendChild(qaItem);
+            });
+        }
+        
+        // --- Toggle Accordion Answer (Unchanged) ---
+        function toggleAnswer(element) {
+            const qaItem = element.closest('.qa-item');
+            const answer = qaItem.querySelector('.qa-answer');
+            const isActive = qaItem.classList.contains('active');
+
+            // Close all others
+            document.querySelectorAll('.qa-item').forEach(item => {
+                if (item !== qaItem) { // Only close others
+                    item.classList.remove('active');
+                    item.querySelector('.qa-answer').style.display = 'none';
+                }
+            });
+
+            // Toggle current item
+            if (isActive) {
+                qaItem.classList.remove('active');
+                answer.style.display = 'none';
+            } else {
+                qaItem.classList.add('active');
+                answer.style.display = 'block';
+            }
+        }
+
+        // --- Language Toggle Function (Unchanged) ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            const targetLang = currentLang;
+
+            // Update main titles and specific IDs
+            document.getElementById('pageTitle').textContent = translations[targetLang]['pageTitle'];
+            document.getElementById('headerTitle').textContent = translations[targetLang]['headerTitle'];
+            document.getElementById('headerSubtitle').textContent = translations[targetLang]['headerSubtitle'];
+            document.getElementById('langToggleBtn').textContent = translations[targetLang]['langToggleBtn'];
+            
+            // Update Tab Buttons
+            document.getElementById('tab-tax').textContent = translations[targetLang]['tab-tax'];
+            document.getElementById('tab-qa').textContent = translations[targetLang]['tab-qa'];
+
+            // Update all elements with data-key attributes (including h3, p, buttons, labels)
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.getAttribute('data-key');
+                const translatedText = translations[targetLang][key];
+
+                if (translatedText) {
+                    if (element.tagName === 'BUTTON' || element.tagName === 'LABEL' || element.tagName === 'H3' || element.tagName === 'P' || element.tagName === 'SPAN' || element.tagName === 'TH' || element.tagName === 'TD' || element.tagName === 'STRONG' || element.tagName === 'H4') {
+                        element.innerHTML = translatedText; 
+                    } 
+                }
+            });
+
+            // Update placeholder texts
+            document.querySelectorAll('[data-placeholder-key]').forEach(element => {
+                const key = element.getAttribute('data-placeholder-key');
+                const translatedText = translations[targetLang][key];
+                if (translatedText) {
+                    element.setAttribute('placeholder', translatedText);
+                }
+            });
+            
+            // Update Select options 
+            const selectElements = [document.getElementById('taxpayerCategory'), document.getElementById('isParentOfDisabled'), document.getElementById('taxpayerLocation')];
+            selectElements.forEach(select => {
+                if (select) {
+                    const savedValue = select.value; // Store the currently selected value
+                    select.querySelectorAll('option').forEach(option => {
+                        const value = option.value;
+                        let key;
+                        
+                        if (select.id === 'taxpayerCategory') {
+                            if (value === 'general') key = 'categoryGeneral';
+                            else if (value === 'woman_senior') key = 'categoryWomanSenior';
+                            else if (value === 'third_gender_disabled') key = 'categoryThirdGenderDisabled';
+                            else if (value === 'freedom_fighter') key = 'categoryFreedomFighter';
+                        } else if (select.id === 'isParentOfDisabled') {
+                            if (value === 'no') key = 'noOption';
+                            else if (value === 'yes') key = 'yesOption';
+                        } else if (select.id === 'taxpayerLocation') {
+                            if (value === 'dhaka_ctg') key = 'locDhakaCtg';
+                            else if (value === 'other_city') key = 'locOtherCity';
+                            else if (value === 'other_area') key = 'locOtherArea';
+                        }
+
+                        const translatedText = translations[targetLang][key];
+                        if (translatedText) {
+                            option.textContent = translatedText;
+                        }
+                    });
+                    select.value = savedValue; // Restore the selected value
+                }
+            });
+
+            // Re-populate tables to update translated cell text but keep input values
+            populateInvestmentTable(); 
+            populateTDSTable();
+            populateQAList(); 
+            
+            // Do not auto-calculate here
+        }
+
+        // --- Tax Calculator Show/Hide Functions (FIXED for Exclusive Toggle) ---
+
+        function toggleInvestmentDetails() {
+            const investContainer = document.getElementById('investmentDetailsContainer');
+            const tdsContainer = document.getElementById('tdsDetailsContainer');
+            const isVisible = investContainer.style.display === 'block';
+            
+            if (isVisible) {
+                // Hide Investment
+                investContainer.style.display = 'none';
+                localStorage.setItem(LS_INVESTMENT_STATE, 'hidden');
+            } else {
+                // Show Investment and Hide TDS
+                investContainer.style.display = 'block';
+                localStorage.setItem(LS_INVESTMENT_STATE, 'visible');
+                
+                tdsContainer.style.display = 'none';
+                localStorage.setItem(LS_TDS_STATE, 'hidden');
+            }
+        }
+        
+        function toggleTDSDetails() {
+            const investContainer = document.getElementById('investmentDetailsContainer');
+            const tdsContainer = document.getElementById('tdsDetailsContainer');
+            const isVisible = tdsContainer.style.display === 'block';
+            
+            if (isVisible) {
+                // Hide TDS
+                tdsContainer.style.display = 'none';
+                localStorage.setItem(LS_TDS_STATE, 'hidden');
+            } else {
+                // Show TDS and Hide Investment
+                tdsContainer.style.display = 'block';
+                localStorage.setItem(LS_TDS_STATE, 'visible');
+                
+                investContainer.style.display = 'none';
+                localStorage.setItem(LS_INVESTMENT_STATE, 'hidden');
+            }
+        }
+        
+        function toggleSlabDetails() {
+            const container = document.getElementById('slabDetailsContainer');
+            const isVisible = container.style.display === 'block';
+            
+            if (isVisible) {
+                container.style.display = 'none';
+                localStorage.setItem(LS_SLAB_STATE, 'hidden');
+            } else {
+                container.style.display = 'block';
+                localStorage.setItem(LS_SLAB_STATE, 'visible');
+            }
+        }
+
+        function formatNumber(num) {
+            if (isNaN(num) || num === null) return '0';
+            const absoluteNum = Math.abs(Math.round(num));
+            return new Intl.NumberFormat(BNLANG_CODE).format(absoluteNum);
+        }
+        
+        function getTaxExemptionLimit(category, isParent) {
+            let limit;
+            switch (category) {
+                case 'woman_senior':
+                    limit = 400000;
+                    break;
+                case 'third_gender_disabled':
+                    limit = 475000;
+                    break;
+                case 'freedom_fighter':
+                    limit = 500000;
+                    break;
+                case 'general':
+                default:
+                    limit = 350000;
+                    break;
+            }
+            if (isParent === 'yes') {
+                limit += 50000;
+            }
+            return limit;
+        }
+
+        function getMinimumTax(location) {
+             return MIN_TAX_RATES[location] || 0;
+        }
+
+        function calculateTax() {
+            // 1. Save current input values
+            saveInputValues();
+
+            const totalIncomeA = parseInt(document.getElementById('taxableIncome').value) || 0; 
+            const category = document.getElementById('taxpayerCategory').value;
+            const isParent = document.getElementById('isParentOfDisabled').value;
+            const location = document.getElementById('taxpayerLocation').value; 
+            
+            // Ensure internal totals are updated (false argument prevents auto-calculation during population)
+            const totalInvestmentB = calculateTotalInvestment(false); 
+            const totalTDS = calculateTotalTDS(false); 
+
+            const resultDiv = document.getElementById('taxResult');
+            const grossTaxSpan = document.getElementById('grossTaxAmount');
+            const taxPayableBeforeTDSAmountSpan = document.getElementById('taxPayableBeforeTDSAmount');
+            const totalTDSPaidSpan = document.getElementById('totalTDSPaid');
+            const netTaxAmountSpan = document.getElementById('netTaxAmount');
+            const netTaxStatusSpan = document.getElementById('netTaxStatus');
+            const minTaxAlert = document.getElementById('minTaxAlert');
+            const minTaxRateDisplay = document.getElementById('minTaxRateDisplay');
+
+            if (totalIncomeA < 0) {
+                alert(translations[currentLang]['alertIncomePositive']);
+                return;
+            }
+
+            // --- 2. Calculate Gross Tax ---
+            const exemptionLimit = getTaxExemptionLimit(category, isParent);
+            let taxableAmount = totalIncomeA - exemptionLimit;
+            let grossTax = 0;
+
+            const slabs = [
+                { limit: 100000, rate: 0.05 },
+                { limit: 400000, rate: 0.10 },
+                { limit: 500000, rate: 0.15 },
+                { limit: 500000, rate: 0.20 }
+            ];
+
+            if (totalIncomeA > exemptionLimit) { 
+                if (taxableAmount > 0) {
+                    for (const slab of slabs) {
+                        if (taxableAmount > 0) {
+                            const amountToTax = Math.min(taxableAmount, slab.limit);
+                            grossTax += amountToTax * slab.rate;
+                            taxableAmount -= amountToTax;
+                        } else {
+                            break;
+                        }
+                    }
+                    if (taxableAmount > 0) {
+                        grossTax += taxableAmount * 0.25; 
+                    }
+                }
+            }
+            
+            // --- 3. Calculate Investment Rebate (Section 78) ---
+            const rebateA = 0.03 * totalIncomeA;
+            const rebateB = 0.15 * totalInvestmentB;
+            const rebateC = 1000000; // 10 Lac BDT
+            
+            const maxRebateLimit = Math.min(rebateA, rebateB, rebateC);
+            const actualTaxRebate = Math.min(maxRebateLimit, grossTax);
+            
+            // --- 4. Calculate Tax Payable After Rebate (Before Minimum Tax Check) ---
+            let calculatedPayableTax = Math.max(0, grossTax - actualTaxRebate);
+
+            // --- 5. Apply Minimum Tax Check ---
+            const minTaxRate = getMinimumTax(location);
+            let taxPayableAfterMinTax = calculatedPayableTax;
+            
+            minTaxAlert.style.display = 'none';
+            if (totalIncomeA > exemptionLimit) {
+                if (calculatedPayableTax < minTaxRate) {
+                    taxPayableAfterMinTax = minTaxRate;
+                    minTaxAlert.style.display = 'inline';
+                    minTaxRateDisplay.textContent = formatNumber(minTaxRate);
+                } 
+            } else {
+                taxPayableAfterMinTax = 0; 
+            }
+            
+            // --- 6. Calculate Final Net Tax (After TDS) ---
+            const netTax = taxPayableAfterMinTax - totalTDS;
+
+            // --- 7. Display Results ---
+            const maxRebateDisplay = document.querySelector('#taxResult span[data-key="maxRebateAmountLabel"] + span');
+            if (maxRebateDisplay) maxRebateDisplay.textContent = formatNumber(actualTaxRebate);
+
+            grossTaxSpan.textContent = formatNumber(grossTax);
+            taxPayableBeforeTDSAmountSpan.textContent = formatNumber(taxPayableAfterMinTax);
+            totalTDSPaidSpan.textContent = formatNumber(totalTDS);
+            
+            netTaxAmountSpan.textContent = formatNumber(netTax);
+            
+            if (netTax > 0) {
+                netTaxStatusSpan.textContent = currentLang === 'bn' ? 'প্রদেয়' : 'Payable';
+                netTaxStatusSpan.classList.add('payable');
+                netTaxStatusSpan.classList.remove('refund');
+            } else if (netTax < 0) {
+                netTaxStatusSpan.textContent = currentLang === 'bn' ? 'ফেরত' : 'Refundable';
+                netTaxStatusSpan.classList.add('refund');
+                netTaxStatusSpan.classList.remove('payable');
+            } else {
+                netTaxStatusSpan.textContent = currentLang === 'bn' ? 'শূণ্য' : 'Zero';
+                netTaxStatusSpan.classList.remove('payable', 'refund');
+            }
+            
+            // Show result only if gross tax or TDS or Investment > 0
+            if (totalIncomeA > 0 || totalTDS > 0 || totalInvestmentB > 0) {
+                 resultDiv.style.display = 'block';
+            } else {
+                 resultDiv.style.display = 'none';
+            }
+        }
+
+        function clearTaxForm() {
+            // Clear main inputs and reset select elements
+            document.getElementById('taxableIncome').value = '0';
+            document.getElementById('taxpayerCategory').value = 'general';
+            document.getElementById('isParentOfDisabled').value = 'no';
+            document.getElementById('taxpayerLocation').value = 'dhaka_ctg';
+            
+            // Clear all input values in localStorage
+            localStorage.removeItem('taxableIncome');
+            localStorage.removeItem('taxpayerCategory');
+            localStorage.removeItem('isParentOfDisabled');
+            localStorage.removeItem('taxpayerLocation');
+            localStorage.removeItem(LS_INVESTMENT_VALUES);
+            localStorage.removeItem(LS_TDS_VALUES);
+            
+            populateInvestmentTable(); 
+            populateTDSTable(); 
+
+            // Hide sections and clear their state in localStorage
+            document.getElementById('taxResult').style.display = 'none';
+            document.getElementById('slabDetailsContainer').style.display = 'none';
+            document.getElementById('investmentDetailsContainer').style.display = 'none';
+            document.getElementById('tdsDetailsContainer').style.display = 'none';
+            localStorage.setItem(LS_INVESTMENT_STATE, 'hidden');
+            localStorage.setItem(LS_TDS_STATE, 'hidden');
+            localStorage.setItem(LS_SLAB_STATE, 'hidden');
+        }
+        
+        // --- Tab Switcher ---
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Activate the new tab and button
+            document.getElementById(tab).classList.add('active');
+            const buttonElement = document.querySelector(`.tabs .tab-btn[onclick*="${tab}"]`);
+            if (buttonElement) {
+                buttonElement.classList.add('active');
+            }
+            
+            if (tab === 'tax') {
+                restoreTaxSectionVisibility();
+                populateInvestmentTable(); 
+                populateTDSTable(); 
+            }
+            
+            if (tab === 'qa') {
+                populateQAList();
+            }
+        }
+        
+        // --- Function to restore visibility states on load/tab switch ---
+        function restoreTaxSectionVisibility() {
+            const investState = localStorage.getItem(LS_INVESTMENT_STATE) || 'hidden';
+            const tdsState = localStorage.getItem(LS_TDS_STATE) || 'hidden';
+            const slabState = localStorage.getItem(LS_SLAB_STATE) || 'hidden';
+            
+            document.getElementById('investmentDetailsContainer').style.display = investState === 'visible' ? 'block' : 'none';
+            document.getElementById('tdsDetailsContainer').style.display = tdsState === 'visible' ? 'block' : 'none';
+            document.getElementById('slabDetailsContainer').style.display = slabState === 'visible' ? 'block' : 'none';
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            // 1. Initialize language and run first translation
+            currentLang = 'en'; 
+            toggleLanguage(); 
+
+            // 2. Load input values (this also sets main select/input fields)
+            loadInputValues();
+
+            // 3. Populate tables (which implicitly loads investment/tds figures)
+            populateInvestmentTable(); 
+            populateTDSTable();
+            
+            // 4. Restore visibility states of the investment/tds/slab sections
+            restoreTaxSectionVisibility();
+
+            // 5. Default to the Tax Calculator tab and populate Q&A
+            document.getElementById('tax').classList.add('active');
+            document.getElementById('tab-tax').classList.add('active');
+            populateQAList();
+            
+            // 6. Automatically calculate tax on load to show previous results/initial state
+            if (parseInt(document.getElementById('taxableIncome').value) > 0) {
+                 calculateTax();
+            }
+        };
+
+    </script>
+</body>
+</html>
